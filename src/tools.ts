@@ -90,7 +90,7 @@ function bodyText(r: CallResult): string {
 }
 
 const PAYMENT_PROPS: JsonSchema = {
-  payment_signature: { type: 'string', description: 'x402 v2 keyless payment: base64 JSON PaymentPayload signed for one of the offers returned in a previous payment_required result. Sent as the PAYMENT-SIGNATURE header. Not needed when REGISTRYHOUND_API_KEY is set.' },
+  payment_signature: { type: 'string', description: 'x402 v2 keyless payment: base64 JSON PaymentPayload signed for one of the offers returned in a previous payment_required result. Sent as the PAYMENT-SIGNATURE header. Not needed with an API key.' },
   idempotency_key: { type: 'string', description: 'Optional Idempotency-Key so a retried paid call is served from the receipt cache instead of charging again.' },
 };
 
@@ -100,7 +100,7 @@ export function paidResult(s: Settings, r: CallResult): ToolResult {
     const pr = r.paymentRequired as Json | undefined;
     const how = s.apiKey
       ? 'The API key was not accepted for this call.'
-      : `No REGISTRYHOUND_API_KEY is set. Either set one (plans: ${s.baseUrl}/pricing) or pay per request with x402 (USDC): sign one of the "accepts" offers below with an x402 v2 wallet and call this tool again with payment_signature set to the base64 PAYMENT-SIGNATURE value.`;
+      : `No API key was sent (REGISTRYHOUND_API_KEY locally, or Authorization: Bearer <key> on the hosted endpoint ${s.baseUrl}/mcp). Either get one (plans: ${s.baseUrl}/pricing) or pay per request with x402 (USDC): sign one of the "accepts" offers below with an x402 v2 wallet and call this tool again with payment_signature set to the base64 PAYMENT-SIGNATURE value.`;
     return {
       content: [{ type: 'text', text: `Payment required (HTTP 402, x402 v2). ${how}\nPAYMENT-REQUIRED: ${JSON.stringify(pr ?? null)}` }],
       structuredContent: { payment_required: pr ?? null, discovery: `${s.baseUrl}/.well-known/x402.json` },

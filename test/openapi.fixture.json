@@ -4,7 +4,7 @@
   "title": "RegistryHound API",
   "version": "1.0.0",
   "summary": "B2B Regulatory & Fleet Change-Detection API",
-  "description": "Public-registry lookup and change detection (FMCSA Motor Carriers, FAA Civil Aircraft Registry, SEC EDGAR Public Companies, CMS NPI Registry, OSHA Workplace Inspections, Federal Grants & Contract Awards, EPA Environmental Facilities, SAM.gov Federal Contractor & Entity Registrations). Not a consumer report under the FCRA; verify with the primary source. Full docs for agents: https://registryhound.com/llms-full.txt",
+  "description": "Public-registry lookup and change detection (FMCSA Motor Carriers, FAA Civil Aircraft Registry, SEC EDGAR Public Companies, CMS NPI Registry, OSHA Workplace Inspections, Federal Grants & Contract Awards, EPA Environmental Facilities, SAM.gov Federal Contractor & Entity Registrations, FDA Recalls & Safety Alerts, FCC Spectrum, Towers & Telecom Licenses, USDA Organic Operations, Federal Bankruptcy Filings, NHTSA Vehicle & Equipment Safety Recalls, CPSC Consumer Product Recalls, FDIC-Insured Banks, USPTO Trademarks & Assignments, MSHA Mines, Inspections & Violations, OFAC Sanctions Lists (SDN & Consolidated)). Not a consumer report under the FCRA; verify with the primary source. Full docs for agents: https://registryhound.com/llms-full.txt",
   "contact": {
    "name": "Opimus LLC",
    "url": "https://registryhound.com"
@@ -32,6 +32,9 @@
   },
   {
    "name": "Billing"
+  },
+  {
+   "name": "MCP"
   },
   {
    "name": "System"
@@ -71,7 +74,17 @@
         "osha",
         "grants",
         "epa",
-        "sam"
+        "sam",
+        "fda",
+        "fcc",
+        "organic",
+        "bankruptcies",
+        "nhtsa",
+        "cpsc",
+        "fdic",
+        "trademarks",
+        "msha",
+        "ofac"
        ]
       },
       "example": "fmcsa"
@@ -98,7 +111,7 @@
       "schema": {
        "type": "string"
       },
-      "description": "Comma list of trigger types. fmcsa: new_filing,biennial_update,fleet_jump,status_change; faa: new_registration,owner_transfer,airworthiness_issued,status_change; sec: material_event_8k,financial_report,ipo_registration,insider_filing,exchange_or_ticker_change; cms: new_provider,practice_move,specialty_change,npi_deactivated; osha: new_inspection,penalty_issued,willful_or_repeat_citation,case_closed; grants: new_award_obligated,obligation_increased,award_extended,award_closed_or_deobligated; epa: new_facility_registered,significant_noncompliance_flagged,new_enforcement_action,environmental_penalty_issued; sam: new_sam_registration,registration_expired_or_renewed,exclusion_debarment_flagged,naics_or_address_updated"
+      "description": "Comma list of trigger types. fmcsa: new_filing,biennial_update,fleet_jump,status_change; faa: new_registration,owner_transfer,airworthiness_issued,status_change; sec: material_event_8k,financial_report,ipo_registration,insider_filing,exchange_or_ticker_change; cms: new_provider,practice_move,specialty_change,npi_deactivated; osha: new_inspection,penalty_issued,willful_or_repeat_citation,case_closed; grants: new_award_obligated,obligation_increased,award_extended,award_closed_or_deobligated; epa: new_facility_registered,significant_noncompliance_flagged,new_enforcement_action,environmental_penalty_issued; sam: new_sam_registration,registration_expired_or_renewed,exclusion_debarment_flagged,naics_or_address_updated; fda: new_fda_recall,class_i_critical_recall,recall_status_changed,distribution_scope_updated; fcc: license_granted,license_renewed_or_modified,ownership_assignment_or_transfer,license_expired_or_cancelled; organic: new_organic_certification,certification_suspended_or_revoked,certification_surrendered,scope_or_certifier_changed; bankruptcies: new_bankruptcy_filed,case_converted_or_transferred,discharged_or_terminated; nhtsa: new_safety_recall,do_not_drive_or_park_it_alert,affected_units_expanded,remedy_or_notification_updated; cpsc: new_product_recall,recall_updated; fdic: new_fdic_institution,bank_closed_or_merged,charter_or_regulator_changed,significant_asset_or_deposit_shift; trademarks: new_trademark_filed,trademark_registered,office_action_or_opposition,ownership_assignment_recorded,trademark_abandoned_or_cancelled; msha: new_mine,mine_status_changed,operator_changed,significant_violation,large_penalty; ofac: new_designation,delisting,entry_amended"
      },
      {
       "name": "state",
@@ -257,7 +270,17 @@
         "osha",
         "grants",
         "epa",
-        "sam"
+        "sam",
+        "fda",
+        "fcc",
+        "organic",
+        "bankruptcies",
+        "nhtsa",
+        "cpsc",
+        "fdic",
+        "trademarks",
+        "msha",
+        "ofac"
        ]
       },
       "example": "fmcsa"
@@ -270,7 +293,7 @@
        "type": "string",
        "pattern": "^[0-9A-Za-z_.\\-]{1,128}$"
       },
-      "description": "fmcsa: USDOT; faa: N-Number (with or without the leading N, e.g. N123AB); sec: CIK (10-digit CIK, with or without leading zeros or a \"CIK\" prefix, e.g. 0000320193 or 320193); cms: NPI (10-digit NPI with a valid check digit, e.g. 1234567893); osha: Activity Nr (OSHA inspection activity number (digits), e.g. 1712345); grants: Award ID (USAspending generated award id, e.g. ASST_NON_69A36522503700AMTDC_069 or CONT_AWD_HT940216C0001_9700_-NONE-_-NONE-); epa: FRS ID (EPA Facility Registry Service (FRS) registry ID, 12 digits, e.g. 110000123456); sam: UEI (12-character SAM.gov Unique Entity ID, e.g. ZQGGHJH74DW7 (CAGE codes are searchable))",
+      "description": "fmcsa: USDOT; faa: N-Number (with or without the leading N, e.g. N123AB); sec: CIK (10-digit CIK, with or without leading zeros or a \"CIK\" prefix, e.g. 0000320193 or 320193); cms: NPI (10-digit NPI with a valid check digit, e.g. 1234567893); osha: Activity Nr (OSHA inspection activity number (digits), e.g. 1712345); grants: Award ID (USAspending generated award id, e.g. ASST_NON_69A36522503700AMTDC_069 or CONT_AWD_HT940216C0001_9700_-NONE-_-NONE-); epa: FRS ID (EPA Facility Registry Service (FRS) registry ID, 12 digits, e.g. 110000123456); sam: UEI (12-character SAM.gov Unique Entity ID, e.g. ZQGGHJH74DW7 (CAGE codes are searchable)); fda: Recall number (FDA recall number, e.g. D-0328-2012 (drugs), Z-1234-2019 (devices), F-0012-2020 (food)); fcc: ULS ID (ULS unique system identifier (digits), e.g. 2865275; call signs resolve via /fcc/callsign/{CALL_SIGN}); organic: NOP ID (10-digit NOP operation id, e.g. 8150000056); bankruptcies: Docket ID (CourtListener docket id (digits), e.g. 69123456; the court docket number (e.g. 26-10234) is searchable on the site); nhtsa: NHTSA Campaign (NHTSA recall campaign number, 9 characters like 26V123000 (26V-123 also accepted)); cpsc: CPSC Recall ID (CPSC RecallID (e.g. 11080); recall numbers like 27-116 are accepted by search); fdic: FDIC Cert (FDIC certificate number (CERT), e.g. 3510 for Bank of America, N.A.; /fdic/rssd/{RSSD ID} redirects by Federal Reserve RSSD ID); trademarks: Serial No. (8-digit USPTO serial number, e.g. 97123456 (registration numbers resolve via /trademarks/reg/<number>)); msha: Mine ID (MSHA mine ID, 7 digits with leading zeros, e.g. 0100003 (leading zeros optional)); ofac: OFAC UID (OFAC unique id (ent_num / uid), digits like 306)",
       "example": "1000001"
      },
      {
@@ -444,7 +467,7 @@
       "schema": {
        "type": "string"
       },
-      "description": "Comma list limiting the registries searched: fmcsa,faa,sec,cms,osha,grants,epa,sam"
+      "description": "Comma list limiting the registries searched: fmcsa,faa,sec,cms,osha,grants,epa,sam,fda,fcc,organic,bankruptcies,nhtsa,cpsc,fdic,trademarks,msha,ofac"
      },
      {
       "name": "PAYMENT-SIGNATURE",
@@ -545,7 +568,17 @@
         "osha",
         "grants",
         "epa",
-        "sam"
+        "sam",
+        "fda",
+        "fcc",
+        "organic",
+        "bankruptcies",
+        "nhtsa",
+        "cpsc",
+        "fdic",
+        "trademarks",
+        "msha",
+        "ofac"
        ]
       },
       "example": "fmcsa"
@@ -558,7 +591,7 @@
        "type": "string",
        "pattern": "^[0-9A-Za-z_.\\-]{1,128}$"
       },
-      "description": "fmcsa: USDOT; faa: N-Number (with or without the leading N, e.g. N123AB); sec: CIK (10-digit CIK, with or without leading zeros or a \"CIK\" prefix, e.g. 0000320193 or 320193); cms: NPI (10-digit NPI with a valid check digit, e.g. 1234567893); osha: Activity Nr (OSHA inspection activity number (digits), e.g. 1712345); grants: Award ID (USAspending generated award id, e.g. ASST_NON_69A36522503700AMTDC_069 or CONT_AWD_HT940216C0001_9700_-NONE-_-NONE-); epa: FRS ID (EPA Facility Registry Service (FRS) registry ID, 12 digits, e.g. 110000123456); sam: UEI (12-character SAM.gov Unique Entity ID, e.g. ZQGGHJH74DW7 (CAGE codes are searchable))",
+      "description": "fmcsa: USDOT; faa: N-Number (with or without the leading N, e.g. N123AB); sec: CIK (10-digit CIK, with or without leading zeros or a \"CIK\" prefix, e.g. 0000320193 or 320193); cms: NPI (10-digit NPI with a valid check digit, e.g. 1234567893); osha: Activity Nr (OSHA inspection activity number (digits), e.g. 1712345); grants: Award ID (USAspending generated award id, e.g. ASST_NON_69A36522503700AMTDC_069 or CONT_AWD_HT940216C0001_9700_-NONE-_-NONE-); epa: FRS ID (EPA Facility Registry Service (FRS) registry ID, 12 digits, e.g. 110000123456); sam: UEI (12-character SAM.gov Unique Entity ID, e.g. ZQGGHJH74DW7 (CAGE codes are searchable)); fda: Recall number (FDA recall number, e.g. D-0328-2012 (drugs), Z-1234-2019 (devices), F-0012-2020 (food)); fcc: ULS ID (ULS unique system identifier (digits), e.g. 2865275; call signs resolve via /fcc/callsign/{CALL_SIGN}); organic: NOP ID (10-digit NOP operation id, e.g. 8150000056); bankruptcies: Docket ID (CourtListener docket id (digits), e.g. 69123456; the court docket number (e.g. 26-10234) is searchable on the site); nhtsa: NHTSA Campaign (NHTSA recall campaign number, 9 characters like 26V123000 (26V-123 also accepted)); cpsc: CPSC Recall ID (CPSC RecallID (e.g. 11080); recall numbers like 27-116 are accepted by search); fdic: FDIC Cert (FDIC certificate number (CERT), e.g. 3510 for Bank of America, N.A.; /fdic/rssd/{RSSD ID} redirects by Federal Reserve RSSD ID); trademarks: Serial No. (8-digit USPTO serial number, e.g. 97123456 (registration numbers resolve via /trademarks/reg/<number>)); msha: Mine ID (MSHA mine ID, 7 digits with leading zeros, e.g. 0100003 (leading zeros optional)); ofac: OFAC UID (OFAC unique id (ent_num / uid), digits like 306)",
       "example": "1000001"
      }
     ],
@@ -603,7 +636,17 @@
         "osha",
         "grants",
         "epa",
-        "sam"
+        "sam",
+        "fda",
+        "fcc",
+        "organic",
+        "bankruptcies",
+        "nhtsa",
+        "cpsc",
+        "fdic",
+        "trademarks",
+        "msha",
+        "ofac"
        ]
       },
       "example": "fmcsa"
@@ -616,7 +659,7 @@
        "type": "string",
        "pattern": "^[0-9A-Za-z_.\\-]{1,128}$"
       },
-      "description": "fmcsa: USDOT; faa: N-Number (with or without the leading N, e.g. N123AB); sec: CIK (10-digit CIK, with or without leading zeros or a \"CIK\" prefix, e.g. 0000320193 or 320193); cms: NPI (10-digit NPI with a valid check digit, e.g. 1234567893); osha: Activity Nr (OSHA inspection activity number (digits), e.g. 1712345); grants: Award ID (USAspending generated award id, e.g. ASST_NON_69A36522503700AMTDC_069 or CONT_AWD_HT940216C0001_9700_-NONE-_-NONE-); epa: FRS ID (EPA Facility Registry Service (FRS) registry ID, 12 digits, e.g. 110000123456); sam: UEI (12-character SAM.gov Unique Entity ID, e.g. ZQGGHJH74DW7 (CAGE codes are searchable))",
+      "description": "fmcsa: USDOT; faa: N-Number (with or without the leading N, e.g. N123AB); sec: CIK (10-digit CIK, with or without leading zeros or a \"CIK\" prefix, e.g. 0000320193 or 320193); cms: NPI (10-digit NPI with a valid check digit, e.g. 1234567893); osha: Activity Nr (OSHA inspection activity number (digits), e.g. 1712345); grants: Award ID (USAspending generated award id, e.g. ASST_NON_69A36522503700AMTDC_069 or CONT_AWD_HT940216C0001_9700_-NONE-_-NONE-); epa: FRS ID (EPA Facility Registry Service (FRS) registry ID, 12 digits, e.g. 110000123456); sam: UEI (12-character SAM.gov Unique Entity ID, e.g. ZQGGHJH74DW7 (CAGE codes are searchable)); fda: Recall number (FDA recall number, e.g. D-0328-2012 (drugs), Z-1234-2019 (devices), F-0012-2020 (food)); fcc: ULS ID (ULS unique system identifier (digits), e.g. 2865275; call signs resolve via /fcc/callsign/{CALL_SIGN}); organic: NOP ID (10-digit NOP operation id, e.g. 8150000056); bankruptcies: Docket ID (CourtListener docket id (digits), e.g. 69123456; the court docket number (e.g. 26-10234) is searchable on the site); nhtsa: NHTSA Campaign (NHTSA recall campaign number, 9 characters like 26V123000 (26V-123 also accepted)); cpsc: CPSC Recall ID (CPSC RecallID (e.g. 11080); recall numbers like 27-116 are accepted by search); fdic: FDIC Cert (FDIC certificate number (CERT), e.g. 3510 for Bank of America, N.A.; /fdic/rssd/{RSSD ID} redirects by Federal Reserve RSSD ID); trademarks: Serial No. (8-digit USPTO serial number, e.g. 97123456 (registration numbers resolve via /trademarks/reg/<number>)); msha: Mine ID (MSHA mine ID, 7 digits with leading zeros, e.g. 0100003 (leading zeros optional)); ofac: OFAC UID (OFAC unique id (ent_num / uid), digits like 306)",
       "example": "1000001"
      }
     ],
@@ -672,7 +715,17 @@
         "osha",
         "grants",
         "epa",
-        "sam"
+        "sam",
+        "fda",
+        "fcc",
+        "organic",
+        "bankruptcies",
+        "nhtsa",
+        "cpsc",
+        "fdic",
+        "trademarks",
+        "msha",
+        "ofac"
        ]
       },
       "description": "Limit to one registry"
@@ -707,6 +760,104 @@
       "$ref": "#/components/responses/Error"
      },
      "429": {
+      "$ref": "#/components/responses/Error"
+     }
+    }
+   }
+  },
+  "/{market}/callsign/{callSign}": {
+   "get": {
+    "tags": [
+     "Entities"
+    ],
+    "operationId": "resolveCallSign",
+    "summary": "Call sign to license redirect (free; FCC). Append .json to land on the license JSON.",
+    "security": [],
+    "parameters": [
+     {
+      "name": "market",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "enum": [
+        "fcc"
+       ]
+      },
+      "example": "fcc"
+     },
+     {
+      "name": "callSign",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "pattern": "^[A-Za-z0-9]{3,12}(\\.json)?$"
+      },
+      "example": "WQGC482"
+     }
+    ],
+    "responses": {
+     "302": {
+      "description": "Redirect to /{market}/entity/{id}(.json)",
+      "headers": {
+       "Location": {
+        "schema": {
+         "type": "string"
+        }
+       }
+      }
+     },
+     "404": {
+      "$ref": "#/components/responses/Error"
+     }
+    }
+   }
+  },
+  "/{market}/reg/{registration}": {
+   "get": {
+    "tags": [
+     "Entities"
+    ],
+    "operationId": "resolveRegistration",
+    "summary": "Registration number to entity redirect (free; USPTO trademarks). Append .json to land on the entity JSON.",
+    "security": [],
+    "parameters": [
+     {
+      "name": "market",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "enum": [
+        "trademarks"
+       ]
+      },
+      "example": "trademarks"
+     },
+     {
+      "name": "registration",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "pattern": "^\\d{1,8}(\\.json)?$"
+      },
+      "example": "1234567"
+     }
+    ],
+    "responses": {
+     "302": {
+      "description": "Redirect to /{market}/entity/{id}(.json)",
+      "headers": {
+       "Location": {
+        "schema": {
+         "type": "string"
+        }
+       }
+      }
+     },
+     "404": {
       "$ref": "#/components/responses/Error"
      }
     }
@@ -787,7 +938,17 @@
         "osha",
         "grants",
         "epa",
-        "sam"
+        "sam",
+        "fda",
+        "fcc",
+        "organic",
+        "bankruptcies",
+        "nhtsa",
+        "cpsc",
+        "fdic",
+        "trademarks",
+        "msha",
+        "ofac"
        ]
       },
       "example": "fmcsa"
@@ -835,7 +996,17 @@
         "osha",
         "grants",
         "epa",
-        "sam"
+        "sam",
+        "fda",
+        "fcc",
+        "organic",
+        "bankruptcies",
+        "nhtsa",
+        "cpsc",
+        "fdic",
+        "trademarks",
+        "msha",
+        "ofac"
        ]
       },
       "example": "fmcsa"
@@ -930,7 +1101,17 @@
            "osha",
            "grants",
            "epa",
-           "sam"
+           "sam",
+           "fda",
+           "fcc",
+           "organic",
+           "bankruptcies",
+           "nhtsa",
+           "cpsc",
+           "fdic",
+           "trademarks",
+           "msha",
+           "ofac"
           ]
          }
         }
@@ -961,6 +1142,46 @@
       "$ref": "#/components/responses/Error"
      },
      "503": {
+      "$ref": "#/components/responses/Error"
+     }
+    }
+   }
+  },
+  "/mcp": {
+   "post": {
+    "tags": [
+     "MCP"
+    ],
+    "operationId": "mcpStreamableHttp",
+    "summary": "Hosted MCP server (Streamable HTTP, JSON-RPC 2.0)",
+    "description": "Model Context Protocol endpoint exposing search_registries, get_entity, get_triggers and resolve_entity. Free tools need no auth; paid tools take Authorization: Bearer <api key> (or x-api-key) or x402. Server card: /mcp/server-card.",
+    "security": [],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "description": "JSON-RPC 2.0 request (initialize, tools/list, tools/call, ...)"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "JSON-RPC response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object"
+        }
+       }
+      }
+     },
+     "202": {
+      "description": "Notification accepted"
+     },
+     "429": {
       "$ref": "#/components/responses/Error"
      }
     }
@@ -1065,7 +1286,45 @@
        "new_sam_registration",
        "registration_expired_or_renewed",
        "exclusion_debarment_flagged",
-       "naics_or_address_updated"
+       "naics_or_address_updated",
+       "new_fda_recall",
+       "class_i_critical_recall",
+       "recall_status_changed",
+       "distribution_scope_updated",
+       "license_granted",
+       "license_renewed_or_modified",
+       "ownership_assignment_or_transfer",
+       "license_expired_or_cancelled",
+       "new_organic_certification",
+       "certification_suspended_or_revoked",
+       "certification_surrendered",
+       "scope_or_certifier_changed",
+       "new_bankruptcy_filed",
+       "case_converted_or_transferred",
+       "discharged_or_terminated",
+       "new_safety_recall",
+       "do_not_drive_or_park_it_alert",
+       "affected_units_expanded",
+       "remedy_or_notification_updated",
+       "new_product_recall",
+       "recall_updated",
+       "new_fdic_institution",
+       "bank_closed_or_merged",
+       "charter_or_regulator_changed",
+       "significant_asset_or_deposit_shift",
+       "new_trademark_filed",
+       "trademark_registered",
+       "office_action_or_opposition",
+       "ownership_assignment_recorded",
+       "trademark_abandoned_or_cancelled",
+       "new_mine",
+       "mine_status_changed",
+       "operator_changed",
+       "significant_violation",
+       "large_penalty",
+       "new_designation",
+       "delisting",
+       "entry_amended"
       ]
      },
      "old_value": {

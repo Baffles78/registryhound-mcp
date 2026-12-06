@@ -3,7 +3,7 @@
   "name": "io.github.Baffles78/registryhound",
   "title": "RegistryHound",
   "description": "Search U.S. public registries (FMCSA, FAA, SEC, NPI, OSHA, more); x402 pay-per-request.",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "repository": {
     "url": "https://github.com/Baffles78/registryhound-mcp",
     "source": "github"
@@ -13,12 +13,28 @@
     {
       "registryType": "npm",
       "identifier": "@registryhound/mcp",
-      "version": "0.1.1",
-      "transport": { "type": "stdio" },
+      "version": "0.1.2",
+      "transport": {
+        "type": "stdio"
+      },
       "environmentVariables": [
         {
           "name": "REGISTRYHOUND_API_KEY",
           "description": "Optional API key for paid tools. Leave unset to use the free tools and x402 pay-per-request.",
+          "isRequired": false,
+          "isSecret": true
+        }
+      ]
+    }
+  ],
+  "remotes": [
+    {
+      "type": "streamable-http",
+      "url": "https://registryhound.com/mcp",
+      "headers": [
+        {
+          "name": "Authorization",
+          "description": "Optional 'Bearer <api key>' for paid tools. Without it, free tools work and paid tools return x402 offers.",
           "isRequired": false,
           "isSecret": true
         }

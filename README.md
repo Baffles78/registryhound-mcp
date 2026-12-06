@@ -1,7 +1,5 @@
 # @registryhound/mcp
 
-[![Baffles78/registryhound-mcp MCP server](https://glama.ai/mcp/servers/Baffles78/registryhound-mcp/badges/score.svg)](https://glama.ai/mcp/servers/Baffles78/registryhound-mcp)
-
 Official [Model Context Protocol](https://modelcontextprotocol.io) server for [RegistryHound](https://registryhound.com): search U.S. public government registries, read token-efficient entity dossiers, page through change-detection triggers and resolve one company across every registry.
 
 Registries include FMCSA motor carriers (USDOT), the FAA aircraft registry (N-numbers), SEC EDGAR public companies (CIK / ticker), the CMS NPPES NPI registry, OSHA workplace inspections, USAspending federal awards and EPA ECHO facilities. New registries appear automatically: the tools are generated from the live [`/openapi.json`](https://registryhound.com/openapi.json) at start-up.
@@ -9,10 +7,6 @@ Registries include FMCSA motor carriers (USDOT), the FAA aircraft registry (N-nu
 - Zero runtime dependencies (Node 18+ built-ins only)
 - Transports: stdio (default), HTTP + SSE, Streamable HTTP
 - API key or keyless [x402](https://registryhound.com/.well-known/x402.json) pay-per-request (USDC)
-
-## Try it on Glama
-
-The [Glama listing](https://glama.ai/mcp/servers/Baffles78/registryhound-mcp) lets you browse the tools, check the quality score and test the server online with the [MCP Inspector](https://glama.ai/mcp/inspector). The server is also listed in the [official MCP Registry](https://registry.modelcontextprotocol.io/v0.1/servers?search=registryhound) as `io.github.Baffles78/registryhound`.
 
 ## Tools
 
@@ -24,6 +18,14 @@ The [Glama listing](https://glama.ai/mcp/servers/Baffles78/registryhound-mcp) le
 | `resolve_entity` | Link one company across all registries by EIN / UEI / CIK / USDOT / FRN and normalized legal name + state. | Paid (Full API plan) |
 
 ## Install
+
+### Hosted (no install)
+
+Add `https://registryhound.com/mcp` as a remote MCP server (Streamable HTTP) in any client that supports remote or custom connectors. Free tools need no auth. For paid tools add the header `Authorization: Bearer <api key>`; without one, paid tools return x402 offers. Claude Code:
+
+```bash
+claude mcp add --transport http registryhound https://registryhound.com/mcp --header "Authorization: Bearer $REGISTRYHOUND_API_KEY"
+```
 
 ### Claude Desktop / Claude Code / Cursor (stdio)
 

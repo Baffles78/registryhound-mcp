@@ -1,5 +1,5 @@
 // Runtime settings, all from the environment (or CLI flags that override them).
-export const VERSION = '0.1.0';
+export const VERSION = '0.1.2';
 
 export interface Settings {
   /** Public site, e.g. https://registryhound.com (no trailing slash) */
