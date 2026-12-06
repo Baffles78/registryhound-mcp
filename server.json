@@ -1,0 +1,28 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.Baffles78/registryhound",
+  "title": "RegistryHound",
+  "description": "Search U.S. public registries (FMCSA, FAA, SEC, NPI, OSHA, more); x402 pay-per-request.",
+  "version": "0.1.1",
+  "repository": {
+    "url": "https://github.com/Baffles78/registryhound-mcp",
+    "source": "github"
+  },
+  "websiteUrl": "https://registryhound.com",
+  "packages": [
+    {
+      "registryType": "npm",
+      "identifier": "@registryhound/mcp",
+      "version": "0.1.1",
+      "transport": { "type": "stdio" },
+      "environmentVariables": [
+        {
+          "name": "REGISTRYHOUND_API_KEY",
+          "description": "Optional API key for paid tools. Leave unset to use the free tools and x402 pay-per-request.",
+          "isRequired": false,
+          "isSecret": true
+        }
+      ]
+    }
+  ]
+}

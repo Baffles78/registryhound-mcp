@@ -1,0 +1,1514 @@
+{
+ "openapi": "3.1.0",
+ "info": {
+  "title": "RegistryHound API",
+  "version": "1.0.0",
+  "summary": "B2B Regulatory & Fleet Change-Detection API",
+  "description": "Public-registry lookup and change detection (FMCSA Motor Carriers, FAA Civil Aircraft Registry, SEC EDGAR Public Companies, CMS NPI Registry, OSHA Workplace Inspections, Federal Grants & Contract Awards, EPA Environmental Facilities, SAM.gov Federal Contractor & Entity Registrations). Not a consumer report under the FCRA; verify with the primary source. Full docs for agents: https://registryhound.com/llms-full.txt",
+  "contact": {
+   "name": "Opimus LLC",
+   "url": "https://registryhound.com"
+  },
+  "termsOfService": "https://registryhound.com/terms"
+ },
+ "servers": [
+  {
+   "url": "https://registryhound.com",
+   "description": "Primary"
+  }
+ ],
+ "tags": [
+  {
+   "name": "Triggers"
+  },
+  {
+   "name": "Entities"
+  },
+  {
+   "name": "Resolve"
+  },
+  {
+   "name": "Webhooks"
+  },
+  {
+   "name": "Billing"
+  },
+  {
+   "name": "System"
+  }
+ ],
+ "paths": {
+  "/api/v1/{market}/triggers": {
+   "get": {
+    "tags": [
+     "Triggers"
+    ],
+    "operationId": "listTriggers",
+    "summary": "Change-detection trigger feed",
+    "security": [
+     {
+      "ApiKey": []
+     },
+     {}
+    ],
+    "x-x402": {
+     "priceUsd": "0.05",
+     "accepts": [],
+     "discovery": "https://registryhound.com/.well-known/x402.json"
+    },
+    "parameters": [
+     {
+      "name": "market",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "enum": [
+        "fmcsa",
+        "faa",
+        "sec",
+        "cms",
+        "osha",
+        "grants",
+        "epa",
+        "sam"
+       ]
+      },
+      "example": "fmcsa"
+     },
+     {
+      "name": "since",
+      "in": "query",
+      "schema": {
+       "type": "string"
+      },
+      "description": "ISO date/datetime UTC (inclusive)"
+     },
+     {
+      "name": "until",
+      "in": "query",
+      "schema": {
+       "type": "string"
+      },
+      "description": "ISO date/datetime UTC (exclusive)"
+     },
+     {
+      "name": "type",
+      "in": "query",
+      "schema": {
+       "type": "string"
+      },
+      "description": "Comma list of trigger types. fmcsa: new_filing,biennial_update,fleet_jump,status_change; faa: new_registration,owner_transfer,airworthiness_issued,status_change; sec: material_event_8k,financial_report,ipo_registration,insider_filing,exchange_or_ticker_change; cms: new_provider,practice_move,specialty_change,npi_deactivated; osha: new_inspection,penalty_issued,willful_or_repeat_citation,case_closed; grants: new_award_obligated,obligation_increased,award_extended,award_closed_or_deobligated; epa: new_facility_registered,significant_noncompliance_flagged,new_enforcement_action,environmental_penalty_issued; sam: new_sam_registration,registration_expired_or_renewed,exclusion_debarment_flagged,naics_or_address_updated"
+     },
+     {
+      "name": "state",
+      "in": "query",
+      "schema": {
+       "type": "string"
+      },
+      "description": "Comma list of 2-letter states"
+     },
+     {
+      "name": "limit",
+      "in": "query",
+      "schema": {
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 1000,
+       "default": 100
+      }
+     },
+     {
+      "name": "cursor",
+      "in": "query",
+      "schema": {
+       "type": "integer"
+      },
+      "description": "next_cursor from previous page"
+     },
+     {
+      "name": "format",
+      "in": "query",
+      "schema": {
+       "type": "string",
+       "enum": [
+        "json",
+        "csv"
+       ],
+       "default": "json"
+      }
+     },
+     {
+      "name": "PAYMENT-SIGNATURE",
+      "in": "header",
+      "required": false,
+      "schema": {
+       "type": "string"
+      },
+      "description": "base64 JSON x402 v2 PaymentPayload (keyless pay-per-request)"
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Triggers",
+      "headers": {
+       "x-ratelimit-limit": {
+        "schema": {
+         "type": "integer"
+        }
+       },
+       "x-ratelimit-remaining": {
+        "schema": {
+         "type": "integer"
+        }
+       },
+       "x-ratelimit-reset": {
+        "schema": {
+         "type": "integer"
+        }
+       },
+       "x-next-cursor": {
+        "schema": {
+         "type": "integer"
+        }
+       },
+       "PAYMENT-RESPONSE": {
+        "schema": {
+         "type": "string"
+        }
+       }
+      },
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/TriggerPage"
+        }
+       },
+       "text/csv": {
+        "schema": {
+         "type": "string"
+        }
+       }
+      }
+     },
+     "401": {
+      "$ref": "#/components/responses/Error"
+     },
+     "402": {
+      "description": "Payment required (x402 v2). Base64 JSON PaymentRequired in the PAYMENT-REQUIRED header and body.",
+      "headers": {
+       "PAYMENT-REQUIRED": {
+        "schema": {
+         "type": "string"
+        },
+        "description": "base64 JSON PaymentRequired"
+       }
+      },
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/PaymentRequired"
+        }
+       }
+      }
+     },
+     "403": {
+      "$ref": "#/components/responses/Error"
+     },
+     "404": {
+      "$ref": "#/components/responses/Error"
+     },
+     "429": {
+      "$ref": "#/components/responses/Error"
+     }
+    }
+   }
+  },
+  "/api/v1/{market}/entity/{id}": {
+   "get": {
+    "tags": [
+     "Entities"
+    ],
+    "operationId": "getEntity",
+    "summary": "Entity lookup (metered)",
+    "security": [
+     {
+      "ApiKey": []
+     },
+     {}
+    ],
+    "x-x402": {
+     "priceUsd": "0.01",
+     "accepts": [],
+     "discovery": "https://registryhound.com/.well-known/x402.json"
+    },
+    "parameters": [
+     {
+      "name": "market",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "enum": [
+        "fmcsa",
+        "faa",
+        "sec",
+        "cms",
+        "osha",
+        "grants",
+        "epa",
+        "sam"
+       ]
+      },
+      "example": "fmcsa"
+     },
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "pattern": "^[0-9A-Za-z_.\\-]{1,128}$"
+      },
+      "description": "fmcsa: USDOT; faa: N-Number (with or without the leading N, e.g. N123AB); sec: CIK (10-digit CIK, with or without leading zeros or a \"CIK\" prefix, e.g. 0000320193 or 320193); cms: NPI (10-digit NPI with a valid check digit, e.g. 1234567893); osha: Activity Nr (OSHA inspection activity number (digits), e.g. 1712345); grants: Award ID (USAspending generated award id, e.g. ASST_NON_69A36522503700AMTDC_069 or CONT_AWD_HT940216C0001_9700_-NONE-_-NONE-); epa: FRS ID (EPA Facility Registry Service (FRS) registry ID, 12 digits, e.g. 110000123456); sam: UEI (12-character SAM.gov Unique Entity ID, e.g. ZQGGHJH74DW7 (CAGE codes are searchable))",
+      "example": "1000001"
+     },
+     {
+      "name": "PAYMENT-SIGNATURE",
+      "in": "header",
+      "required": false,
+      "schema": {
+       "type": "string"
+      },
+      "description": "base64 JSON x402 v2 PaymentPayload (keyless pay-per-request)"
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Entity",
+      "headers": {
+       "x-ratelimit-limit": {
+        "schema": {
+         "type": "integer"
+        }
+       },
+       "x-ratelimit-remaining": {
+        "schema": {
+         "type": "integer"
+        }
+       },
+       "x-ratelimit-reset": {
+        "schema": {
+         "type": "integer"
+        }
+       },
+       "PAYMENT-RESPONSE": {
+        "schema": {
+         "type": "string"
+        }
+       }
+      },
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Entity"
+        }
+       }
+      }
+     },
+     "401": {
+      "$ref": "#/components/responses/Error"
+     },
+     "402": {
+      "description": "Payment required (x402 v2). Base64 JSON PaymentRequired in the PAYMENT-REQUIRED header and body.",
+      "headers": {
+       "PAYMENT-REQUIRED": {
+        "schema": {
+         "type": "string"
+        },
+        "description": "base64 JSON PaymentRequired"
+       }
+      },
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/PaymentRequired"
+        }
+       }
+      }
+     },
+     "403": {
+      "$ref": "#/components/responses/Error"
+     },
+     "404": {
+      "$ref": "#/components/responses/Error"
+     },
+     "429": {
+      "$ref": "#/components/responses/Error"
+     }
+    }
+   }
+  },
+  "/api/v1/resolve": {
+   "get": {
+    "tags": [
+     "Resolve"
+    ],
+    "operationId": "resolveEntity",
+    "security": [
+     {
+      "ApiKey": []
+     },
+     {}
+    ],
+    "x-x402": {
+     "priceUsd": "0.025",
+     "accepts": [],
+     "discovery": "https://registryhound.com/.well-known/x402.json"
+    },
+    "summary": "Cross-registry entity resolution (Full API plan or x402)",
+    "description": "Links one company across every registry: exact identifier matches (EIN, UEI, CIK, USDOT, FRN) first, then normalized legal name (LLC/INC/CORP/LTD/LP/CO stripped) scored with state and city. Requires q or at least one identifier. Single Scope keys get 403 resolve_requires_full_plan. x402 payments are not settled when nothing matches.",
+    "parameters": [
+     {
+      "name": "q",
+      "in": "query",
+      "schema": {
+       "type": "string",
+       "maxLength": 200
+      },
+      "description": "Company / entity name",
+      "example": "Acme Trucking LLC"
+     },
+     {
+      "name": "ein",
+      "in": "query",
+      "schema": {
+       "type": "string",
+       "pattern": "^\\d{2}-?\\d{7}$"
+      },
+      "description": "Employer Identification Number"
+     },
+     {
+      "name": "uei",
+      "in": "query",
+      "schema": {
+       "type": "string",
+       "pattern": "^[A-Za-z0-9]{12}$"
+      },
+      "description": "SAM.gov Unique Entity ID"
+     },
+     {
+      "name": "cik",
+      "in": "query",
+      "schema": {
+       "type": "string"
+      },
+      "description": "SEC Central Index Key"
+     },
+     {
+      "name": "usdot",
+      "in": "query",
+      "schema": {
+       "type": "string"
+      },
+      "description": "FMCSA USDOT number"
+     },
+     {
+      "name": "frn",
+      "in": "query",
+      "schema": {
+       "type": "string"
+      },
+      "description": "FCC Registration Number"
+     },
+     {
+      "name": "state",
+      "in": "query",
+      "schema": {
+       "type": "string",
+       "pattern": "^[A-Za-z]{2}$"
+      },
+      "description": "2-letter state (name-match scoring)"
+     },
+     {
+      "name": "city",
+      "in": "query",
+      "schema": {
+       "type": "string"
+      },
+      "description": "City (name-match scoring)"
+     },
+     {
+      "name": "markets",
+      "in": "query",
+      "schema": {
+       "type": "string"
+      },
+      "description": "Comma list limiting the registries searched: fmcsa,faa,sec,cms,osha,grants,epa,sam"
+     },
+     {
+      "name": "PAYMENT-SIGNATURE",
+      "in": "header",
+      "required": false,
+      "schema": {
+       "type": "string"
+      },
+      "description": "base64 JSON x402 v2 PaymentPayload (keyless pay-per-request)"
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Corporate dossier grouped by registry",
+      "headers": {
+       "x-ratelimit-limit": {
+        "schema": {
+         "type": "integer"
+        }
+       },
+       "x-ratelimit-remaining": {
+        "schema": {
+         "type": "integer"
+        }
+       },
+       "x-ratelimit-reset": {
+        "schema": {
+         "type": "integer"
+        }
+       },
+       "PAYMENT-RESPONSE": {
+        "schema": {
+         "type": "string"
+        }
+       }
+      },
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Dossier"
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/Error"
+     },
+     "401": {
+      "$ref": "#/components/responses/Error"
+     },
+     "402": {
+      "description": "Payment required (x402 v2). Base64 JSON PaymentRequired in the PAYMENT-REQUIRED header and body.",
+      "headers": {
+       "PAYMENT-REQUIRED": {
+        "schema": {
+         "type": "string"
+        },
+        "description": "base64 JSON PaymentRequired"
+       }
+      },
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/PaymentRequired"
+        }
+       }
+      }
+     },
+     "403": {
+      "$ref": "#/components/responses/Error"
+     },
+     "429": {
+      "$ref": "#/components/responses/Error"
+     }
+    }
+   }
+  },
+  "/{market}/entity/{id}.json": {
+   "get": {
+    "tags": [
+     "Entities"
+    ],
+    "operationId": "getEntityPublic",
+    "summary": "Public entity JSON (free, CDN-cached)",
+    "security": [],
+    "parameters": [
+     {
+      "name": "market",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "enum": [
+        "fmcsa",
+        "faa",
+        "sec",
+        "cms",
+        "osha",
+        "grants",
+        "epa",
+        "sam"
+       ]
+      },
+      "example": "fmcsa"
+     },
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "pattern": "^[0-9A-Za-z_.\\-]{1,128}$"
+      },
+      "description": "fmcsa: USDOT; faa: N-Number (with or without the leading N, e.g. N123AB); sec: CIK (10-digit CIK, with or without leading zeros or a \"CIK\" prefix, e.g. 0000320193 or 320193); cms: NPI (10-digit NPI with a valid check digit, e.g. 1234567893); osha: Activity Nr (OSHA inspection activity number (digits), e.g. 1712345); grants: Award ID (USAspending generated award id, e.g. ASST_NON_69A36522503700AMTDC_069 or CONT_AWD_HT940216C0001_9700_-NONE-_-NONE-); epa: FRS ID (EPA Facility Registry Service (FRS) registry ID, 12 digits, e.g. 110000123456); sam: UEI (12-character SAM.gov Unique Entity ID, e.g. ZQGGHJH74DW7 (CAGE codes are searchable))",
+      "example": "1000001"
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Entity",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Entity"
+        }
+       }
+      }
+     },
+     "404": {
+      "$ref": "#/components/responses/Error"
+     }
+    }
+   }
+  },
+  "/{market}/entity/{id}.md": {
+   "get": {
+    "tags": [
+     "Entities"
+    ],
+    "operationId": "getEntityMarkdown",
+    "summary": "Public entity Markdown dossier (free, CDN-cached, token-efficient)",
+    "security": [],
+    "description": "Title, canonical URL, primary-source verification link, key fields table, recent change triggers and the non-FCRA disclaimer. Also served for Accept: text/markdown on /{market}/entity/{id}.",
+    "parameters": [
+     {
+      "name": "market",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "enum": [
+        "fmcsa",
+        "faa",
+        "sec",
+        "cms",
+        "osha",
+        "grants",
+        "epa",
+        "sam"
+       ]
+      },
+      "example": "fmcsa"
+     },
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "pattern": "^[0-9A-Za-z_.\\-]{1,128}$"
+      },
+      "description": "fmcsa: USDOT; faa: N-Number (with or without the leading N, e.g. N123AB); sec: CIK (10-digit CIK, with or without leading zeros or a \"CIK\" prefix, e.g. 0000320193 or 320193); cms: NPI (10-digit NPI with a valid check digit, e.g. 1234567893); osha: Activity Nr (OSHA inspection activity number (digits), e.g. 1712345); grants: Award ID (USAspending generated award id, e.g. ASST_NON_69A36522503700AMTDC_069 or CONT_AWD_HT940216C0001_9700_-NONE-_-NONE-); epa: FRS ID (EPA Facility Registry Service (FRS) registry ID, 12 digits, e.g. 110000123456); sam: UEI (12-character SAM.gov Unique Entity ID, e.g. ZQGGHJH74DW7 (CAGE codes are searchable))",
+      "example": "1000001"
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Markdown dossier",
+      "content": {
+       "text/markdown": {
+        "schema": {
+         "type": "string"
+        }
+       }
+      }
+     },
+     "404": {
+      "$ref": "#/components/responses/Error"
+     }
+    }
+   }
+  },
+  "/search.json": {
+   "get": {
+    "tags": [
+     "Entities"
+    ],
+    "operationId": "searchRegistries",
+    "summary": "Search every registry by name or id (free)",
+    "security": [],
+    "parameters": [
+     {
+      "name": "q",
+      "in": "query",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "minLength": 2,
+       "maxLength": 100
+      },
+      "description": "Entity name or registry id (USDOT, N-number, CIK, NPI, ...)"
+     },
+     {
+      "name": "market",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "enum": [
+        "all",
+        "fmcsa",
+        "faa",
+        "sec",
+        "cms",
+        "osha",
+        "grants",
+        "epa",
+        "sam"
+       ]
+      },
+      "description": "Limit to one registry"
+     },
+     {
+      "name": "limit",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 25
+      },
+      "description": "Max results per registry"
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Matches",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/SearchResults"
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/Error"
+     },
+     "404": {
+      "$ref": "#/components/responses/Error"
+     },
+     "429": {
+      "$ref": "#/components/responses/Error"
+     }
+    }
+   }
+  },
+  "/{market}/ticker/{ticker}": {
+   "get": {
+    "tags": [
+     "Entities"
+    ],
+    "operationId": "resolveTicker",
+    "summary": "Ticker to entity redirect (free; SEC). Append .json to land on the entity JSON.",
+    "security": [],
+    "parameters": [
+     {
+      "name": "market",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "enum": [
+        "sec"
+       ]
+      },
+      "example": "sec"
+     },
+     {
+      "name": "ticker",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "pattern": "^[A-Za-z0-9.\\-]{1,16}(\\.json)?$"
+      },
+      "example": "AAPL"
+     }
+    ],
+    "responses": {
+     "302": {
+      "description": "Redirect to /{market}/entity/{id}(.json)",
+      "headers": {
+       "Location": {
+        "schema": {
+         "type": "string"
+        }
+       }
+      }
+     },
+     "404": {
+      "$ref": "#/components/responses/Error"
+     }
+    }
+   }
+  },
+  "/api/v1/{market}/webhooks": {
+   "get": {
+    "tags": [
+     "Webhooks"
+    ],
+    "operationId": "listWebhooks",
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "market",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "enum": [
+        "fmcsa",
+        "faa",
+        "sec",
+        "cms",
+        "osha",
+        "grants",
+        "epa",
+        "sam"
+       ]
+      },
+      "example": "fmcsa"
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Subscriptions",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object"
+        }
+       }
+      }
+     },
+     "401": {
+      "$ref": "#/components/responses/Error"
+     }
+    }
+   },
+   "post": {
+    "tags": [
+     "Webhooks"
+    ],
+    "operationId": "createWebhook",
+    "summary": "Register a webhook (Full API plan)",
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "market",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "enum": [
+        "fmcsa",
+        "faa",
+        "sec",
+        "cms",
+        "osha",
+        "grants",
+        "epa",
+        "sam"
+       ]
+      },
+      "example": "fmcsa"
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "required": [
+         "url"
+        ],
+        "properties": {
+         "url": {
+          "type": "string",
+          "format": "uri"
+         },
+         "types": {
+          "type": "array",
+          "items": {
+           "type": "string"
+          }
+         },
+         "states": {
+          "type": "array",
+          "items": {
+           "type": "string"
+          }
+         }
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "201": {
+      "description": "Created; includes signing_secret",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object"
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/Error"
+     },
+     "401": {
+      "$ref": "#/components/responses/Error"
+     },
+     "403": {
+      "$ref": "#/components/responses/Error"
+     }
+    }
+   }
+  },
+  "/api/billing/checkout": {
+   "post": {
+    "tags": [
+     "Billing"
+    ],
+    "operationId": "createCheckout",
+    "summary": "Start a Stripe Checkout subscription (human completes payment)",
+    "security": [],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "required": [
+         "plan"
+        ],
+        "properties": {
+         "plan": {
+          "type": "string",
+          "enum": [
+           "single",
+           "full"
+          ]
+         },
+         "market": {
+          "type": "string",
+          "enum": [
+           "fmcsa",
+           "faa",
+           "sec",
+           "cms",
+           "osha",
+           "grants",
+           "epa",
+           "sam"
+          ]
+         }
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Checkout URL",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "id": {
+           "type": "string"
+          },
+          "url": {
+           "type": "string"
+          }
+         }
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/Error"
+     },
+     "503": {
+      "$ref": "#/components/responses/Error"
+     }
+    }
+   }
+  },
+  "/api/health": {
+   "get": {
+    "tags": [
+     "System"
+    ],
+    "operationId": "health",
+    "security": [],
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  }
+ },
+ "components": {
+  "securitySchemes": {
+   "ApiKey": {
+    "type": "apiKey",
+    "in": "header",
+    "name": "x-api-key"
+   }
+  },
+  "responses": {
+   "Error": {
+    "description": "Error",
+    "content": {
+     "application/json": {
+      "schema": {
+       "type": "object",
+       "properties": {
+        "error": {
+         "type": "string"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "schemas": {
+   "Trigger": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "integer"
+     },
+     "market": {
+      "type": "string"
+     },
+     "entity_id": {
+      "type": "string"
+     },
+     "entity_name": {
+      "type": [
+       "string",
+       "null"
+      ]
+     },
+     "state": {
+      "type": [
+       "string",
+       "null"
+      ]
+     },
+     "trigger_type": {
+      "type": "string",
+      "enum": [
+       "new_filing",
+       "biennial_update",
+       "fleet_jump",
+       "status_change",
+       "new_registration",
+       "owner_transfer",
+       "airworthiness_issued",
+       "material_event_8k",
+       "financial_report",
+       "ipo_registration",
+       "insider_filing",
+       "exchange_or_ticker_change",
+       "new_provider",
+       "practice_move",
+       "specialty_change",
+       "npi_deactivated",
+       "new_inspection",
+       "penalty_issued",
+       "willful_or_repeat_citation",
+       "case_closed",
+       "new_award_obligated",
+       "obligation_increased",
+       "award_extended",
+       "award_closed_or_deobligated",
+       "new_facility_registered",
+       "significant_noncompliance_flagged",
+       "new_enforcement_action",
+       "environmental_penalty_issued",
+       "new_sam_registration",
+       "registration_expired_or_renewed",
+       "exclusion_debarment_flagged",
+       "naics_or_address_updated"
+      ]
+     },
+     "old_value": {
+      "type": [
+       "string",
+       "null"
+      ]
+     },
+     "new_value": {
+      "type": [
+       "string",
+       "null"
+      ]
+     },
+     "detected_at": {
+      "type": "string",
+      "description": "UTC, YYYY-MM-DD HH:MM:SS"
+     }
+    }
+   },
+   "TriggerPage": {
+    "type": "object",
+    "properties": {
+     "market": {
+      "type": "string"
+     },
+     "count": {
+      "type": "integer"
+     },
+     "next_cursor": {
+      "type": [
+       "integer",
+       "null"
+      ]
+     },
+     "data": {
+      "type": "array",
+      "items": {
+       "$ref": "#/components/schemas/Trigger"
+      }
+     }
+    }
+   },
+   "Entity": {
+    "type": "object",
+    "properties": {
+     "market": {
+      "type": "string"
+     },
+     "id": {
+      "type": "string"
+     },
+     "id_label": {
+      "type": "string"
+     },
+     "display_id": {
+      "type": "string"
+     },
+     "name": {
+      "type": "string"
+     },
+     "subtitle": {
+      "type": [
+       "string",
+       "null"
+      ]
+     },
+     "dba": {
+      "type": [
+       "string",
+       "null"
+      ]
+     },
+     "status": {
+      "type": "string"
+     },
+     "metrics": {
+      "type": "object",
+      "additionalProperties": {
+       "type": "string"
+      }
+     },
+     "details": {
+      "type": "object",
+      "additionalProperties": {
+       "type": [
+        "string",
+        "null"
+       ]
+      }
+     },
+     "source": {
+      "type": "string"
+     },
+     "identifiers": {
+      "type": "object",
+      "additionalProperties": {
+       "type": "string"
+      }
+     },
+     "fleet": {
+      "type": "object",
+      "additionalProperties": {
+       "type": [
+        "string",
+        "null"
+       ]
+      },
+      "description": "fmcsa only (deprecated alias of details)"
+     },
+     "contact": {
+      "type": "object",
+      "additionalProperties": {
+       "type": [
+        "string",
+        "null"
+       ]
+      }
+     },
+     "contact_withheld": {
+      "type": "boolean"
+     },
+     "related": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "properties": {
+        "relation": {
+         "type": "string"
+        },
+        "entities": {
+         "type": "array",
+         "items": {
+          "type": "object",
+          "properties": {
+           "id": {
+            "type": "string"
+           },
+           "name": {
+            "type": "string"
+           },
+           "city": {
+            "type": [
+             "string",
+             "null"
+            ]
+           },
+           "state": {
+            "type": [
+             "string",
+             "null"
+            ]
+           },
+           "url": {
+            "type": "string"
+           }
+          }
+         }
+        }
+       }
+      }
+     },
+     "recent_triggers": {
+      "type": "array",
+      "items": {
+       "type": "object"
+      }
+     },
+     "updated_at": {
+      "type": [
+       "string",
+       "null"
+      ]
+     },
+     "links": {
+      "type": "object"
+     },
+     "disclaimer": {
+      "type": "string"
+     }
+    }
+   },
+   "Dossier": {
+    "type": "object",
+    "properties": {
+     "query": {
+      "type": "object"
+     },
+     "normalized": {
+      "type": "object",
+      "properties": {
+       "name": {
+        "type": [
+         "string",
+         "null"
+        ]
+       },
+       "name_source": {
+        "type": [
+         "string",
+         "null"
+        ],
+        "enum": [
+         "query",
+         "identifier",
+         null
+        ]
+       },
+       "identifiers": {
+        "type": "object",
+        "additionalProperties": {
+         "type": "string"
+        }
+       }
+      }
+     },
+     "markets_searched": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      }
+     },
+     "partial": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      },
+      "description": "Registries that timed out (results may be incomplete)"
+     },
+     "total_matches": {
+      "type": "integer"
+     },
+     "recent_triggers": {
+      "type": "object",
+      "properties": {
+       "days": {
+        "type": "integer"
+       },
+       "total": {
+        "type": "integer"
+       },
+       "by_market": {
+        "type": "object",
+        "additionalProperties": {
+         "type": "integer"
+        }
+       }
+      }
+     },
+     "results": {
+      "type": "object",
+      "additionalProperties": {
+       "type": "object",
+       "properties": {
+        "display_name": {
+         "type": "string"
+        },
+        "id_label": {
+         "type": "string"
+        },
+        "count": {
+         "type": "integer"
+        },
+        "matches": {
+         "type": "array",
+         "items": {
+          "type": "object",
+          "properties": {
+           "id": {
+            "type": "string"
+           },
+           "display_id": {
+            "type": "string"
+           },
+           "name": {
+            "type": "string"
+           },
+           "city": {
+            "type": [
+             "string",
+             "null"
+            ]
+           },
+           "state": {
+            "type": [
+             "string",
+             "null"
+            ]
+           },
+           "match": {
+            "type": "object",
+            "properties": {
+             "type": {
+              "type": "string",
+              "enum": [
+               "identifier",
+               "name"
+              ]
+             },
+             "field": {
+              "type": "string"
+             },
+             "score": {
+              "type": "number"
+             }
+            }
+           },
+           "recent_triggers": {
+            "type": [
+             "integer",
+             "null"
+            ]
+           },
+           "url": {
+            "type": "string"
+           },
+           "json_url": {
+            "type": "string"
+           },
+           "api_url": {
+            "type": "string"
+           }
+          }
+         }
+        }
+       }
+      }
+     },
+     "generated_at": {
+      "type": "string"
+     },
+     "disclaimer": {
+      "type": "string"
+     }
+    }
+   },
+   "SearchResults": {
+    "type": "object",
+    "properties": {
+     "query": {
+      "type": "string"
+     },
+     "market": {
+      "type": "string"
+     },
+     "count": {
+      "type": "integer"
+     },
+     "results": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "properties": {
+        "market": {
+         "type": "string"
+        },
+        "id": {
+         "type": "string"
+        },
+        "display_id": {
+         "type": "string"
+        },
+        "name": {
+         "type": "string"
+        },
+        "city": {
+         "type": [
+          "string",
+          "null"
+         ]
+        },
+        "state": {
+         "type": [
+          "string",
+          "null"
+         ]
+        },
+        "url": {
+         "type": "string"
+        },
+        "exact_id": {
+         "type": "boolean"
+        }
+       }
+      }
+     }
+    }
+   },
+   "PaymentRequired": {
+    "type": "object",
+    "properties": {
+     "x402Version": {
+      "type": "integer",
+      "const": 2
+     },
+     "error": {
+      "type": "string"
+     },
+     "resource": {
+      "type": "object",
+      "properties": {
+       "url": {
+        "type": "string"
+       },
+       "description": {
+        "type": "string"
+       },
+       "mimeType": {
+        "type": "string"
+       }
+      }
+     },
+     "accepts": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "properties": {
+        "scheme": {
+         "type": "string"
+        },
+        "network": {
+         "type": "string"
+        },
+        "amount": {
+         "type": "string"
+        },
+        "asset": {
+         "type": "string"
+        },
+        "payTo": {
+         "type": "string"
+        },
+        "maxTimeoutSeconds": {
+         "type": "integer"
+        },
+        "extra": {
+         "type": "object"
+        }
+       }
+      }
+     }
+    }
+   }
+  }
+ }
+}

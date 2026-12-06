@@ -1,0 +1,28 @@
+{
+  "name": "@registryhound/mcp",
+  "version": "0.1.1",
+  "mcpName": "io.github.Baffles78/registryhound",
+  "description": "Official RegistryHound MCP server: search U.S. public registries (FMCSA, FAA, SEC, CMS NPPES, OSHA, USAspending and more), read entity dossiers, change-detection triggers and cross-registry resolution. Zero dependencies.",
+  "type": "module",
+  "license": "MIT",
+  "author": "Opimus LLC",
+  "homepage": "https://registryhound.com/docs",
+  "repository": { "type": "git", "url": "git+https://github.com/Baffles78/registryhound-mcp.git" },
+  "keywords": ["mcp", "model-context-protocol", "registryhound", "fmcsa", "faa", "sec", "edgar", "npi", "osha", "usaspending", "public-records", "x402", "change-detection"],
+  "bin": { "registryhound-mcp": "dist/cli.js" },
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "exports": { ".": { "types": "./dist/index.d.ts", "default": "./dist/index.js" } },
+  "files": ["dist", "README.md", "LICENSE"],
+  "engines": { "node": ">=18" },
+  "publishConfig": { "access": "public" },
+  "scripts": {
+    "build": "tsc -p tsconfig.json && node -e \"require('fs').chmodSync('dist/cli.js',0o755)\"",
+    "test": "node --test test/*.test.mjs",
+    "prepublishOnly": "npm run build && npm test"
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.7",
+    "typescript": "^7.0.2"
+  }
+}
