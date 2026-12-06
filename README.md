@@ -16,6 +16,7 @@ Registries include FMCSA motor carriers (USDOT), the FAA aircraft registry (N-nu
 | `get_entity` | One record. `format: "markdown"` (default) returns a compact dossier: title, canonical URL, official verification link, key fields table, recent change triggers, disclaimer. `format: "json"` returns structured fields. `live: true` uses the metered, uncached API. | Free (`live`: paid) |
 | `get_triggers` | Change-detection feed for one registry: new registrations, ownership transfers, status changes, filings, penalties, award changes. Filters: `since`, `until`, `type`, `state`, `limit`, `cursor`. | Paid |
 | `resolve_entity` | Link one company across all registries by EIN / UEI / CIK / USDOT / FRN and normalized legal name + state. | Paid (Full API plan) |
+| `screen_entities` | Batch-screen up to 50 companies per call across all registries; each row returns its matches, risk flags (excluded, sanctioned, recent recall, revoked, ...) and a risk level. | Paid (plan rows or x402 per row) |
 
 ## Install
 
@@ -70,7 +71,7 @@ The HTTP transport binds to `127.0.0.1` by default and rejects browser origins o
 
 ## Paying per request with x402
 
-Without an API key, `get_triggers`, `resolve_entity` and `get_entity` with `live: true` return an error result that contains the decoded `PAYMENT-REQUIRED` offer (x402 v2: network, USDC asset, amount, pay-to address) in both the text and `structuredContent.payment_required`. An x402-capable wallet signs one offer; call the same tool again with `payment_signature` set to the base64 `PAYMENT-SIGNATURE` value (and optionally `idempotency_key`). The result then ends with the decoded `PAYMENT-RESPONSE` settlement receipt. A retried signature is served from the receipt cache and never charged twice. Requests that return nothing (404, empty resolve) are not charged.
+Without an API key, `get_triggers`, `resolve_entity`, `screen_entities` and `get_entity` with `live: true` return an error result that contains the decoded `PAYMENT-REQUIRED` offer (x402 v2: network, USDC asset, amount, pay-to address) in both the text and `structuredContent.payment_required`. An x402-capable wallet signs one offer; call the same tool again with `payment_signature` set to the base64 `PAYMENT-SIGNATURE` value (and optionally `idempotency_key`). The result then ends with the decoded `PAYMENT-RESPONSE` settlement receipt. A retried signature is served from the receipt cache and never charged twice. Requests that return nothing (404, empty resolve) are not charged.
 
 ## Use as a library
 

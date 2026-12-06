@@ -1,6 +1,6 @@
 {
   "name": "@registryhound/mcp",
-  "version": "0.1.2",
+  "version": "0.1.3",
   "mcpName": "io.github.Baffles78/registryhound",
   "description": "Official RegistryHound MCP server: search U.S. public registries (FMCSA, FAA, SEC, CMS NPPES, OSHA, USAspending and more), read entity dossiers, change-detection triggers and cross-registry resolution. Zero dependencies.",
   "type": "module",

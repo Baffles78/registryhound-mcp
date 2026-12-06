@@ -226,7 +226,37 @@ export function buildTools(spec: Json | null, s: Settings, fetchImpl: typeof fet
     },
   });
 
+  // --- screen_entities (paid; API key's included rows or x402 per row) ---
+  tools.push(screenTool(spec, s, server, fetchImpl));
+
   return tools;
+}
+
+/** Batch screening tool (POST /api/v1/screen). Exported so a host can add it to an older tool list. */
+export function screenTool(spec: Json | null, s: Settings, server: string = s.baseUrl, fetchImpl: typeof fetch = fetch): Tool {
+  const op = byId(spec, 'screenEntities');
+  const max = op?.op.requestBody?.content?.['application/json']?.schema?.properties?.rows?.maxItems;
+  const price = op?.op['x-x402']?.priceUsd;
+  return {
+    name: 'screen_entities',
+    title: 'Batch-screen companies for risk flags',
+    description: `Screen a list of companies${max ? ` (up to ${max} per call)` : ''} across every registry: each row is matched by name (+ state/city) and identifiers (EIN, UEI, CIK, USDOT, FRN) and returned with its registry matches and risk flags (excluded, sanctioned, recent_recall, bankruptcy, failed, revoked, inactive, ...) and a risk_level. Paid: an API key spends its plan's included monthly rows; without a key the call returns an x402 offer${price ? ` ($${price} USDC per row)` : ''}. Name matches are probabilistic; verify hits with the linked source.`,
+    inputSchema: {
+      type: 'object',
+      properties: {
+        rows: { type: 'array', minItems: 1, ...(max ? { maxItems: max } : {}), description: 'Companies to screen; each needs name or an identifier.', items: { type: 'object', properties: {
+          name: { type: 'string' }, state: { type: 'string', description: '2-letter state' }, city: { type: 'string' }, ref: { type: 'string', description: 'Your own id, echoed back' },
+          ein: { type: 'string' }, uei: { type: 'string' }, cik: { type: 'string' }, usdot: { type: 'string' }, frn: { type: 'string' } }, additionalProperties: false } },
+        markets: { type: 'string', description: 'Optional comma list of registries to limit the search' },
+        ...PAYMENT_PROPS,
+      },
+      required: ['rows'],
+      additionalProperties: false,
+    },
+    annotations: { title: 'Batch-screen companies for risk flags', ...READ_ONLY, idempotentHint: false },
+    run: async a => paidResult(s, await call(s, `${server}${op?.path ?? '/api/v1/screen'}`,
+      { auth: true, paymentSignature: a.payment_signature, idempotencyKey: a.idempotency_key, json: { rows: a.rows, ...(a.markets ? { markets: a.markets } : {}) } }, fetchImpl)),
+  };
 }
 
 /** Fetch the OpenAPI document; null on any failure (tools fall back to built-in schemas). */

@@ -3,7 +3,7 @@
   "name": "io.github.Baffles78/registryhound",
   "title": "RegistryHound",
   "description": "Search U.S. public registries (FMCSA, FAA, SEC, NPI, OSHA, more); x402 pay-per-request.",
-  "version": "0.1.2",
+  "version": "0.1.3",
   "repository": {
     "url": "https://github.com/Baffles78/registryhound-mcp",
     "source": "github"
@@ -13,7 +13,7 @@
     {
       "registryType": "npm",
       "identifier": "@registryhound/mcp",
-      "version": "0.1.2",
+      "version": "0.1.3",
       "transport": {
         "type": "stdio"
       },

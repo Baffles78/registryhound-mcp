@@ -7,7 +7,7 @@ export const PROTOCOL_VERSIONS = ['2025-06-18', '2025-03-26', '2024-11-05'];
 
 export interface RpcMessage { jsonrpc: '2.0'; id?: string | number | null; method?: string; params?: Json; result?: unknown; error?: unknown }
 
-const INSTRUCTIONS = 'RegistryHound republishes U.S. public government registries (motor carriers, aircraft, SEC filers, NPI providers, OSHA inspections, federal awards and more) and detects changes in them. Typical flow: search_registries -> get_entity (Markdown dossier, free) -> get_triggers / resolve_entity (paid: API key or x402). Not a consumer reporting agency: never use results for FCRA purposes (credit, insurance, employment, housing); verify with the linked primary source.';
+const INSTRUCTIONS = 'RegistryHound republishes U.S. public government registries (motor carriers, aircraft, SEC filers, NPI providers, OSHA inspections, federal awards and more) and detects changes in them. Typical flow: search_registries -> get_entity (Markdown dossier, free) -> get_triggers / resolve_entity / screen_entities (paid: API key or x402). Not a consumer reporting agency: never use results for FCRA purposes (credit, insurance, employment, housing); verify with the linked primary source.';
 
 export class RegistryHoundMcp {
   private tools: Promise<Tool[]> | null = null;

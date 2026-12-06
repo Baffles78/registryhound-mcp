@@ -26,6 +26,8 @@ export interface CallOptions {
   auth?: boolean;
   paymentSignature?: string;
   idempotencyKey?: string;
+  /** POST a JSON body instead of GET */
+  json?: unknown;
 }
 
 export async function call(s: Settings, url: string, o: CallOptions = {}, fetchImpl: typeof fetch = fetch): Promise<CallResult> {
@@ -33,10 +35,11 @@ export async function call(s: Settings, url: string, o: CallOptions = {}, fetchI
   if (o.auth && s.apiKey) headers['x-api-key'] = s.apiKey;
   if (o.paymentSignature) headers['payment-signature'] = o.paymentSignature;
   if (o.idempotencyKey) headers['idempotency-key'] = o.idempotencyKey;
+  if (o.json !== undefined) headers['content-type'] = 'application/json';
   const ctrl = new AbortController();
   const timer = setTimeout(() => ctrl.abort(), s.timeoutMs);
   try {
-    const r = await fetchImpl(url, { headers, signal: ctrl.signal, redirect: 'follow' });
+    const r = await fetchImpl(url, { headers, signal: ctrl.signal, redirect: 'follow', ...(o.json !== undefined ? { method: 'POST', body: JSON.stringify(o.json) } : {}) });
     const body = await r.text();
     const h = r.headers;
     let paymentRequired = r.status === 402 ? decodeB64Json(h.get('payment-required')) : undefined;

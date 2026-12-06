@@ -35,7 +35,7 @@ const routes = [
 
 test('tools are generated from the OpenAPI document', () => {
   const tools = buildTools(spec, loadSettings({}), fakeFetch([]));
-  assert.deepEqual(tools.map(t => t.name), ['search_registries', 'get_entity', 'get_triggers', 'resolve_entity']);
+  assert.deepEqual(tools.map(t => t.name), ['search_registries', 'get_entity', 'get_triggers', 'resolve_entity', 'screen_entities']);
   const markets = marketsFrom(spec);
   assert.ok(markets.includes('fmcsa') && markets.includes('grants'));
   const byName = Object.fromEntries(tools.map(t => [t.name, t]));
@@ -66,7 +66,7 @@ test('resolve_entity picks up /api/v1/resolve parameters when the spec documents
 test('fallback schemas when openapi.json is unreachable', async () => {
   const mcp = new RegistryHoundMcp(loadSettings({}), fakeFetch([]));
   const r = await mcp.handle({ jsonrpc: '2.0', id: 1, method: 'tools/list' });
-  assert.equal(r.result.tools.length, 4);
+  assert.equal(r.result.tools.length, 5);
   assert.ok(r.result.tools.find(t => t.name === 'get_entity').inputSchema.properties.market.enum.includes('fmcsa'));
 });
 
@@ -137,7 +137,7 @@ test('HTTP transport: SSE endpoint event + message, and POST /mcp', async () => 
   const base = `http://127.0.0.1:${server.address().port}`;
   try {
     const r = await fetch(`${base}/mcp`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: '{"jsonrpc":"2.0","id":7,"method":"tools/list"}' });
-    assert.equal((await r.json()).result.tools.length, 4);
+    assert.equal((await r.json()).result.tools.length, 5);
     assert.equal((await fetch(`${base}/mcp`, { method: 'POST', headers: { origin: 'https://evil.example' }, body: '{}' })).status, 403);
     const ctrl = new AbortController();
     const sse = await fetch(`${base}/sse`, { signal: ctrl.signal });
@@ -151,4 +151,15 @@ test('HTTP transport: SSE endpoint event + message, and POST /mcp', async () => 
     assert.deepEqual(JSON.parse(m[1]), { jsonrpc: '2.0', id: 9, result: {} });
     ctrl.abort();
   } finally { server.closeAllConnections?.(); server.close(); }
+});
+
+test('screen_entities POSTs the rows as JSON with the API key', async () => {
+  let seen;
+  const f = fakeFetch([[/\/api\/v1\/screen$/, (_u, init) => { seen = init; return new Response('{"summary":{"rows":1}}', { headers: { 'content-type': 'application/json' } }); }]]);
+  const tool = buildTools(spec, loadSettings({ REGISTRYHOUND_API_KEY: 'rh_live_test' }), f).find(t => t.name === 'screen_entities');
+  const r = await tool.run({ rows: [{ name: 'Acme LLC', state: 'TX' }], markets: 'ofac' });
+  assert.equal(seen.method, 'POST');
+  assert.equal(seen.headers['x-api-key'], 'rh_live_test');
+  assert.deepEqual(JSON.parse(seen.body), { rows: [{ name: 'Acme LLC', state: 'TX' }], markets: 'ofac' });
+  assert.match(r.content[0].text, /"rows":1/);
 });
