@@ -163,3 +163,17 @@ test('screen_entities POSTs the rows as JSON with the API key', async () => {
   assert.deepEqual(JSON.parse(seen.body), { rows: [{ name: 'Acme LLC', state: 'TX' }], markets: 'ofac' });
   assert.match(r.content[0].text, /"rows":1/);
 });
+
+test('package.json, package-lock.json, server.json and VERSION agree; registry description fits', async () => {
+  const { VERSION } = await import('../dist/index.js');
+  const read = f => JSON.parse(readFileSync(new URL(`../${f}`, import.meta.url)));
+  const pkg = read('package.json'), lock = read('package-lock.json'), server = read('server.json');
+  assert.equal(VERSION, pkg.version);
+  assert.equal(lock.version, pkg.version);
+  assert.equal(lock.packages[''].version, pkg.version);
+  assert.equal(server.version, pkg.version);
+  assert.equal(server.packages[0].version, pkg.version);
+  assert.equal(server.packages[0].identifier, pkg.name);
+  assert.equal(server.name, pkg.mcpName);
+  assert.ok(server.description.length <= 100, `server.json description is ${server.description.length} chars; the MCP Registry allows 100`);
+});
