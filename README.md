@@ -15,14 +15,14 @@ Registries include FMCSA motor carriers (USDOT), the FAA aircraft registry (N-nu
 | `search_registries` | Search every registry (or one) by name or id. Returns market, id, name, city, state, URL; exact id matches first. | Free |
 | `get_entity` | One record. `format: "markdown"` (default) returns a compact dossier: title, canonical URL, official verification link, key fields table, recent change triggers, disclaimer. `format: "json"` returns structured fields. `live: true` uses the metered, uncached API. | Free (`live`: paid) |
 | `get_triggers` | Change-detection feed for one registry: new registrations, ownership transfers, status changes, filings, penalties, award changes. Filters: `since`, `until`, `type`, `state`, `limit`, `cursor`. | Paid |
-| `resolve_entity` | Link one company across all registries by EIN / UEI / CIK / USDOT / FRN and normalized legal name + state. | Paid (Full API plan) |
+| `resolve_entity` | Link one company across all registries by EIN / UEI / CIK / USDOT / FRN and normalized legal name + state. | Paid (Full API or bundle plan, or x402) |
 | `screen_entities` | Batch-screen up to 50 companies per call across all registries; each row returns its matches, risk flags (excluded, sanctioned, recent recall, revoked, ...) and a risk level. | Paid (plan rows or x402 per row) |
 
 ## Install
 
 ### Hosted (no install)
 
-Add `https://registryhound.com/mcp` as a remote MCP server (Streamable HTTP) in any client that supports remote or custom connectors. Free tools need no auth. For paid tools add the header `Authorization: Bearer <api key>`; without one, paid tools return x402 offers. Claude Code:
+Add `https://registryhound.com/mcp` as a remote MCP server (Streamable HTTP) in any client that supports remote or custom connectors. Free tools need no auth. For paid tools, add the header `Authorization: Bearer <api key>`; without one, paid tools return x402 offers. Claude Code:
 
 ```bash
 claude mcp add --transport http registryhound https://registryhound.com/mcp --header "Authorization: Bearer $REGISTRYHOUND_API_KEY"

@@ -202,7 +202,7 @@ export function buildTools(spec: Json | null, s: Settings, fetchImpl: typeof fet
     },
   });
 
-  // --- resolve_entity (paid; Full API plan or x402) ---
+  // --- resolve_entity (paid; Full API or bundle plan key, or x402) ---
   const resolveOp = byId(spec, 'resolveEntity') ?? operations(spec).find(o => o.method === 'get' && /\/resolve$/.test(o.path));
   const resolveParams = params(spec, resolveOp, 'query');
   const resolveProps: Json = resolveParams.length
@@ -217,7 +217,7 @@ export function buildTools(spec: Json | null, s: Settings, fetchImpl: typeof fet
   tools.push({
     name: 'resolve_entity',
     title: 'Resolve an entity across registries',
-    description: `Link one company across every registry: exact identifier matches (UEI, CIK, USDOT, FRN, ...) first, then normalized legal name + state. Returns matched records grouped by registry with canonical links and recent trigger counts. Paid: Full API plan key, or an x402 offer${rPrice ? ` ($${rPrice} USDC)` : ''} when no key is set. Give at least q or one identifier.`,
+    description: `Link one company across every registry: exact identifier matches (UEI, CIK, USDOT, FRN, ...) first, then normalized legal name + state. Returns matched records grouped by registry with canonical links and recent trigger counts. Paid: a Full API plan key (all registries) or a bundle plan key (its own registries; Single Scope keys cannot resolve), or an x402 offer${rPrice ? ` ($${rPrice} USDC)` : ''} when no key is set. Give at least q or one identifier.`,
     inputSchema: { type: 'object', properties: { ...resolveProps, ...PAYMENT_PROPS }, additionalProperties: false },
     annotations: { title: 'Resolve an entity across registries', ...READ_ONLY },
     run: async a => {
